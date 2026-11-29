@@ -419,8 +419,8 @@ main{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:16
 section{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;overflow-x:auto}
 .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
-.info{background:#f0f6ff;border-color:#c9dcff}
-.info h2{color:#1f4fb3}
+.info{background:#ffe6c7;border-color:#f2b36b}.info .hint{color:#13294b}
+.info h2{color:#13294b}
 details.card summary{cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 input,select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
@@ -985,9 +985,9 @@ const DOCS={
  factura:{name:'Factura',tit:'FACTURA',codes:{A:'001',B:'006',C:'011'},letters:1,
   info:'Es el comprobante que respalda una venta. La emite quien vende. Se hace en original y duplicado: el original es para el cliente y el duplicado queda archivado por quien vende.'},
  nc:{name:'Nota de crédito',tit:'NOTA DE CRÉDITO',codes:{A:'003',B:'008',C:'013'},letters:1,
-  info:'Se emite para disminuir o anular el importe de una factura ya emitida: devolución de mercadería, descuento posterior o error. Lleva la misma letra que la factura que modifica y debe indicar cuál es. Original para el cliente, duplicado para el archivo.'},
+  info:'Se emite para disminuir o anular una factura ya emitida (devolución, descuento posterior o error). Disminuye la deuda del cliente, o le deja saldo a favor. Lleva la misma letra que la factura e indica cuál es.'},
  nd:{name:'Nota de débito',tit:'NOTA DE DÉBITO',codes:{A:'002',B:'007',C:'012'},letters:1,
-  info:'Se emite para aumentar el importe de una factura ya emitida: intereses por mora, gastos de flete o diferencias de precio. Lleva la misma letra que la factura original y debe indicar cuál es. Original para el cliente, duplicado para el archivo.'},
+  info:'Se emite para aumentar el importe de una factura ya emitida (intereses por mora, flete o diferencia de precio). Aumenta la deuda del cliente. Lleva la misma letra que la factura e indica cuál es.'},
  recibo:{name:'Recibo',tit:'RECIBO',codes:{A:'004',B:'009',C:'015'},letters:1,
   info:'Comprueba que se recibió un pago, total o parcial. Lo emite quien cobra. Indica quién pagó, cuánto, por qué concepto y con qué medio de pago. El original se entrega a quien pagó y el duplicado queda con quien cobró.'},
  remito:{name:'Remito',tit:'REMITO',codes:{R:'091'},
@@ -1529,7 +1529,7 @@ function loadPads(){['A','B'].forEach(k=>{const c=$('pad'+k),x=c.getContext('2d'
 function say(t,k){const m=$('msg');m.textContent=t;m.className=k||''}
 function bump(){counters[doc]=(+V('nro')||0)+1;$('nro').value=counters[doc];saveLocal();renderSheet()}
 
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{say('');setDoc(b.dataset.d)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{say('');setDoc(b.dataset.d);const tb=document.getElementById('tabs');if(tb&&tb.scrollWidth>tb.clientWidth){tb.scrollTo({left:tb.scrollLeft+(b.getBoundingClientRect().left-tb.getBoundingClientRect().left)-40,behavior:'smooth'})}});
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{letters[doc]=b.dataset.t;applyDoc()});
 document.querySelectorAll('#copybar button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('#copybar button').forEach(x=>x.classList.toggle('on',x===b));renderSheet()});
 $('aMot').addEventListener('input',()=>{$('aMot').dataset.touched=1});

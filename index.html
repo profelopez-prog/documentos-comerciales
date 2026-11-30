@@ -551,6 +551,15 @@ header .alu{border-color:#fff}
 header #finB{background:#22a06b;border:1px solid #22a06b;color:#fff;box-shadow:none}
 header #ayB{background:#ff9f1c;border:1px solid #ff9f1c;color:#1d2a44;box-shadow:none;display:inline-flex;align-items:center}
 header #ayB .q{display:inline-flex;width:18px;height:18px;border:1.5px solid #1d2a44;border-radius:99px;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-right:6px}
+.cp-wrap{max-width:760px;margin:0 auto;padding:14px}
+.cp-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cp-seg button{padding:11px 4px;font-size:14px;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--ink);font-family:inherit}
+.cp-seg button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.cp-it{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;background:#fff}
+.cp-it b{display:block;font-size:14px}.cp-it small{color:var(--mute);font-size:12px}
+.cp-it .acts{display:flex;gap:6px;flex:0 0 auto}
+.cp-h{color:#9a4a00}
+@media(max-width:700px){.cp-seg button{font-size:12px;padding:10px 2px}.cp-it{flex-direction:column;align-items:stretch}.cp-it .acts{justify-content:flex-end}}
 nav{padding-top:14px}
 .fin-ok{margin:12px 0 0;color:#12805c;font-weight:700}
 @media (max-width:700px){header{gap:8px;padding:8px 14px 14px}header h1{flex:1 0 100%;margin:0;font-size:16px;white-space:nowrap}header .badge{order:1}#ayB{order:2}#alu{order:3;flex:1 1 140px;width:auto;min-width:0}#finB{order:4}}
@@ -566,6 +575,7 @@ nav{padding-top:14px}
   <button class="ay-btn" id="ayB"><span class="q" aria-hidden="true">?</span>Ayuda</button>
 </header>
 <nav id="tabs">
+  <button data-d="contra">Contrapartes</button>
   <button data-d="factura" class="on">Factura</button>
   <button data-d="nc">Nota de crédito</button>
   <button data-d="nd">Nota de débito</button>
@@ -583,6 +593,47 @@ nav{padding-top:14px}
  <div class="lb-acts"><button class="lb-b" id="lbNew">+ Agregar asiento</button><button class="lb-b lb-p" id="lbPdf">Descargar PDF</button><button class="lb-b" id="lbPrint">Imprimir</button></div>
  <p id="lbMsg"></p>
 </div></section>
+<section id="contra" hidden><div class="cp-wrap">
+ <div class="card"><h2>Contrapartes</h2>
+  <p class="hint" style="margin-top:0">Cargá una sola vez tus empresas, clientes, proveedores y empleados. Después los elegís con un toque como <b>emisor</b> o <b>receptor</b> en cualquier documento (incluido el recibo de sueldo). Es <b>opcional</b>: si no cargás nada, escribís los datos a mano como siempre.</p>
+  <p class="hint">Los datos quedan guardados solo en este dispositivo.</p>
+ </div>
+ <div class="card">
+  <div class="cp-seg" id="cpSeg">
+   <button data-k="emp" class="on">Mi empresa</button><button data-k="cli">Clientes</button><button data-k="pro">Proveedores</button><button data-k="per">Empleados</button>
+  </div>
+  <h2 id="cpLT" style="margin-top:14px">Mi empresa</h2>
+  <div id="cpList"></div>
+ </div>
+ <div class="card">
+  <h2 id="cpFT">Agregar</h2>
+  <label id="cpNomL">Razón social</label><input id="cpNom" autocomplete="off">
+  <div class="row">
+   <div><label id="cpDocL">CUIT</label><input id="cpDoc" autocomplete="off"><p class="hint" id="cpDocH" style="margin-top:4px"></p></div>
+   <div data-cp="emp cli pro"><label>Ingresos Brutos</label><input id="cpIibb" autocomplete="off"></div>
+  </div>
+  <label>Domicilio</label><input id="cpDom" autocomplete="off">
+  <div class="row" data-cp="emp cli pro">
+   <div><label>Condición frente al IVA</label><select id="cpIva"><option>Responsable Inscripto</option><option>Responsable Monotributo</option><option>IVA Sujeto Exento</option><option>Consumidor Final</option></select></div>
+   <div><label>Inicio de actividades</label><input id="cpIni" type="date"></div>
+  </div>
+  <div data-cp="per">
+   <label>DNI</label><input id="cpDni" autocomplete="off"><p class="hint" style="margin-top:4px">8 números (ej: 28.456.123)</p>
+   <div class="row3">
+    <div><label>Legajo</label><input id="cpLeg" autocomplete="off"></div>
+    <div><label>Cargo</label><input id="cpCargo" autocomplete="off"></div>
+    <div><label>Categoría</label><input id="cpCat" autocomplete="off"></div>
+   </div>
+   <div class="row3">
+    <div><label>Sección</label><input id="cpSec" autocomplete="off"></div>
+    <div><label>Fecha de ingreso</label><input id="cpIng" type="date"></div>
+    <div><label>Banco de depósito</label><input id="cpBanco" autocomplete="off"></div>
+   </div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="cpSave">Guardar</button><button class="btn" id="cpCancel">Limpiar</button></div>
+  <p class="hint" id="cpMsg"></p>
+ </div>
+</div></section>
 <main>
 <section>
   <div class="card info"><h2 id="infoT"></h2><p class="hint" id="infoP" style="margin-top:0"></p><p class="hint" id="letraP"></p></div>
@@ -595,7 +646,7 @@ nav{padding-top:14px}
       <button data-t="C">C<small>Monotributo</small></button>
     </div>
     <div class="row">
-      <div data-docs="factura nc nd recibo remito"><label>Punto de venta</label><input id="pv" type="number" min="1" value="1"></div>
+      <div data-docs="factura nc nd recibo remito"><label>Punto de venta</label><input id="pv" type="number" min="1" value="1"><p class="hint" style="margin-top:4px">Es el número de la caja o sucursal que emite el comprobante (se escribe con 4 cifras: 0001)</p></div>
       <div><label id="nroL">Número</label><input id="nro" type="number" min="1" value="1"></div>
     </div>
     <label id="fechaL">Fecha de emisión</label><input id="fecha" type="date">
@@ -603,9 +654,12 @@ nav{padding-top:14px}
 
   <div class="card">
     <h2 id="eT">Emisor (quien vende)</h2>
+    <label>Elegir de Contrapartes (opcional)</label><select id="eSel"></select>
+    <p class="hint cp-h" id="eSelH" hidden></p>
+    <p class="hint cp-h" id="eAlH" hidden></p>
     <label id="eNomL">Razón social</label><input id="eNom" value="Librería Escolar Ejemplo S.A.">
     <div class="row">
-      <div><label>CUIT</label><input id="eCuit" value="30-12345678-9"></div>
+      <div><label>CUIT</label><input id="eCuit" value="30-12345678-9"><p class="hint" style="margin-top:4px">11 números: 2 + 8 + 1<br>Ej: 30-12345678-9</p></div>
       <div data-docs="factura nc nd recibo remito"><label>Ingresos Brutos</label><input id="eIibb" value="123456789"></div>
     </div>
     <label>Domicilio</label><input id="eDom" value="Av. Siempreviva 742, Buenos Aires">
@@ -617,9 +671,12 @@ nav{padding-top:14px}
 
   <div class="card">
     <h2 id="rT">Receptor (quien compra)</h2>
+    <label>Elegir de Contrapartes (opcional)</label><select id="rSel"></select>
+    <p class="hint cp-h" id="rSelH" hidden></p>
+    <p class="hint cp-h" id="rAlH" hidden></p>
     <label id="rNomL">Apellido y nombre / Razón social</label><input id="rNom" placeholder="Ej: Juan Pérez">
     <div class="row">
-      <div><label id="rDocL">CUIT / DNI</label><input id="rDoc" placeholder="Ej: 20-11111111-1"></div>
+      <div><label id="rDocL">CUIT / DNI</label><input id="rDoc" placeholder="Ej: 20-11111111-1"><p class="hint" style="margin-top:4px">CUIT o CUIL: 11 números (2 + 8 + 1)<br>DNI: 8 números</p></div>
       <div data-docs="factura nc nd recibo remito"><label>Condición frente al IVA</label><select id="rIva"></select></div>
     </div>
     <div data-docs="factura nc nd recibo remito pagare"><label>Domicilio</label><input id="rDom" placeholder="Calle y número, localidad"></div>
@@ -720,7 +777,7 @@ nav{padding-top:14px}
     </div>
     <div class="row3">
       <div><label>Legajo</label><input id="slLeg" value="1001"></div>
-      <div><label>CUIL</label><input id="slCuil" value="20-11111111-5"></div>
+      <div><label>CUIL</label><input id="slCuil" value="20-11111111-5"><p class="hint" style="margin-top:4px">11 números: 2 + 8 + 1</p></div>
       <div><label>Sección</label><input id="slSec" value="Administración"></div>
     </div>
     <div class="row">
@@ -1518,10 +1575,11 @@ function applyDoc(){
   document.querySelectorAll('#copybar button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   if(doc==='sueldo')autoSalary();
   renderItems();renderRem();renderSheet();
+  if(typeof cpCheck==='function')cpCheck();
 }
 function setDoc(d){
-  const lb=d==='libro';$('libro').hidden=!lb;document.querySelector('main').hidden=lb;
-  if(lb){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d==='libro'));window.scrollTo(0,0);return}
+  const lb=d==='libro',cp=d==='contra';$('libro').hidden=!lb;$('contra').hidden=!cp;document.querySelector('main').hidden=lb||cp;
+  if(lb||cp){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));if(cp)cpShow();window.scrollTo(0,0);return}
   if(d!==doc){sigBy[doc]={A:sigs.A,B:sigs.B};const n=sigBy[d]||{A:null,B:null};sigs.A=n.A;sigs.B=n.B;loadPads()}
   doc=d;applyDoc()}
 const sigBy={};
@@ -1578,7 +1636,7 @@ $('print').onclick=()=>{
 $('talBtn').onclick=()=>{try{const n=Math.min(30,Math.max(1,+V('tN')||1)),pgs=[];for(let i=0;i<n;i++)pgs.push(...docPages(gather(true,i),'both'));
   const D=gather(true,0);gcEvent('talonario-'+gcDoc());toPdf(pgs).save('Talonario_'+DOCS[doc].name.replace(/ /g,'_')+(D.L&&doc!=='remito'?'_'+D.L:'')+'_'+n+'_hojas.pdf');say('Talonario descargado: '+n+' juego(s) numerados desde el '+D.nro+'.','ok')}catch(e){say('No se pudo generar el talonario: '+(e&&e.message||e),'err')}};
 $('reset').onclick=()=>{
-  ['rNom','rDoc','rDom'].forEach(k=>$(k).value='');
+  ['rNom','rDoc','rDom'].forEach(k=>$(k).value='');$('rSel').value='';$('rSelH').hidden=true;setTimeout(cpCheck,0);
   if(items[doc])items[doc]=[{d:'',q:1,p:0,b:0,iva:21}];
   if(doc==='remito')remItems=[{q:1,d:''}];
   if(doc==='recibo'){$('rcConc').value='';$('rcImp').value='0';$('rcDet').value=''}
@@ -1593,6 +1651,100 @@ $('pgVto').value=iso(v30);const v60=new Date();v60.setDate(v60.getDate()+60);$('
 $('foot').textContent=($('autor').value||'');
 $('autor').addEventListener('input',()=>{$('foot').textContent=V('autor')});
 loadLocal();$('foot').textContent=V('autor');
+
+
+/* ================= CONTRAPARTES ================= */
+const CP_KEY='docs-escolares-contrapartes-v1';
+const CP_N={emp:'Mi empresa',cli:'Clientes',pro:'Proveedores',per:'Empleados'};
+let CP={emp:[],cli:[],pro:[],per:[]},cpK='emp',cpEdit=null;
+function cpLoad(){try{const o=JSON.parse(localStorage.getItem(CP_KEY)||'null');if(o)for(const k in CP)if(Array.isArray(o[k]))CP[k]=o[k]}catch(e){}}
+function cpSaveLS(){try{localStorage.setItem(CP_KEY,JSON.stringify(CP))}catch(e){}}
+const cpEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cpFields(){return cpK==='per'?['Nom','Dni','Doc','Dom','Leg','Cargo','Cat','Sec','Ing','Banco']:['Nom','Doc','Iibb','Dom','Iva','Ini']}
+function cpForm(){
+  const per=cpK==='per';
+  document.querySelectorAll('#contra [data-cp]').forEach(el=>el.hidden=!el.dataset.cp.split(' ').includes(cpK));
+  $('cpNomL').textContent=per?'Apellido y nombre':(cpK==='cli'?'Apellido y nombre / Razón social':'Razón social');
+  $('cpDocL').textContent=per?'CUIL':(cpK==='cli'?'CUIT / DNI':'CUIT');
+  $('cpLT').textContent=CP_N[cpK];
+  $('cpDocH').textContent=per?'CUIL: 11 números (2 + 8 + 1). Ej: 27-28456123-4':(cpK==='cli'?'CUIT o CUIL: 11 números (2 + 8 + 1). DNI: 8 números.':'CUIT: 11 números (2 + 8 + 1). Ej: 30-12345678-9');
+  $('cpFT').textContent=(cpEdit?'Editar':'Agregar')+' · '+({emp:'empresa propia',cli:'cliente',pro:'proveedor',per:'empleado'})[cpK];
+}
+function cpClear(){cpEdit=null;['Nom','Dni','Doc','Iibb','Dom','Ini','Leg','Cargo','Cat','Sec','Ing','Banco'].forEach(f=>$('cp'+f).value='');$('cpIva').selectedIndex=0;$('cpMsg').textContent='';cpForm()}
+function cpRender(){
+  cpForm();
+  const L=CP[cpK];
+  $('cpList').innerHTML=L.length?L.map(x=>`<div class="cp-it"><div><b>${cpEsc(x.nom)}</b><small>${cpEsc(x.doc||'')}${x.dom?' · '+cpEsc(x.dom):''}</small></div><div class="acts"><button class="btn s" data-ed="${x.id}">Editar</button><button class="btn s" data-del="${x.id}">Borrar</button></div></div>`).join(''):'<p class="hint" style="margin-top:0">Todavía no cargaste ninguno. Completá el formulario de abajo y tocá Guardar.</p>';
+}
+function cpShow(){cpRender();document.querySelectorAll('#cpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===cpK))}
+function cpFill(){
+  const mk=k=>CP[k].length?`<optgroup label="${CP_N[k]}">`+CP[k].map(x=>`<option value="${k}:${x.id}">${cpEsc(x.nom)}</option>`).join('')+'</optgroup>':'';
+  const html='<option value="">— Escribir a mano —</option>'+['emp','cli','pro','per'].map(mk).join('');
+  ['eSel','rSel'].forEach(id=>{const sel=$(id),cur=sel.value;sel.innerHTML=html;sel.value=[...sel.options].some(o=>o.value===cur)?cur:''})
+}
+function cpFind(v){if(!v)return null;const [k,id]=v.split(':'),x=CP[k]&&CP[k].find(y=>y.id===id);return x?{k,x}:null}
+function cpSet(id,val){const el=$(id);if(!el||val==null||val==='')return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+function cpPick(side){
+  const sel=$(side+'Sel'),h=$(side+'SelH'),r=cpFind(sel.value);h.hidden=true;if(!r)return;
+  const x=r.x,e=side==='e';
+  cpSet(e?'eNom':'rNom',x.nom);cpSet(e?'eCuit':'rDoc',(r.k==='per'&&!e&&x.dni)?x.dni:x.doc);cpSet(e?'eDom':'rDom',x.dom);
+  if(r.k!=='per'){
+    if(e){cpSet('eIibb',x.iibb);cpSet('eIni',x.ini)}
+    const iv=$(e?'eIva':'rIva');
+    if(x.iva){if([...iv.options].some(o=>o.value===x.iva||o.text===x.iva)){cpSet(e?'eIva':'rIva',x.iva)}else{h.textContent='Atención: la condición de IVA de este contacto ('+x.iva+') no corresponde a la letra elegida. Revisá la condición o cambiá la letra del comprobante.';h.hidden=false}}
+  }else if(!e){cpSet('slCuil',x.doc);cpSet('slLeg',x.leg);cpSet('slCargo',x.cargo);cpSet('slCat',x.cat);cpSet('slSec',x.sec);cpSet('slIng',x.ing);cpSet('slBanco',x.banco)}
+  schedule();
+}
+$('eSel').addEventListener('change',()=>cpPick('e'));
+$('rSel').addEventListener('change',()=>cpPick('r'));
+document.querySelectorAll('#cpSeg button').forEach(b=>b.onclick=()=>{cpK=b.dataset.k;cpEdit=null;cpClear();cpShow()});
+$('cpSave').onclick=()=>{
+  const o={};cpFields().forEach(f=>o[f.toLowerCase()]=$('cp'+f).value.trim());
+  if(!o.nom){$('cpMsg').textContent='Escribí al menos el nombre o la razón social.';return}
+  if(cpEdit){const i=CP[cpK].findIndex(x=>x.id===cpEdit);if(i>=0)CP[cpK][i]={...o,id:cpEdit}}
+  else CP[cpK].push({...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+  cpSaveLS();cpClear();cpFill();cpRender();$('cpMsg').textContent='✔ Guardado: "'+o.nom+'". Ya podés cargar otro.';$('cpNom').focus({preventScroll:true})};
+$('cpCancel').onclick=()=>{cpClear()};
+$('cpList').addEventListener('click',e=>{
+  const ed=e.target.dataset.ed,dl=e.target.dataset.del;
+  if(ed){const x=CP[cpK].find(y=>y.id===ed);if(!x)return;cpEdit=ed;cpForm();cpFields().forEach(f=>{$('cp'+f).value=x[f.toLowerCase()]||''});$('cpMsg').textContent='';$('cpNom').focus();$('cpNom').scrollIntoView({behavior:'smooth',block:'center'})}
+  if(dl){const b=e.target,x=CP[cpK].find(y=>y.id===dl);if(!x)return;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Tocá de nuevo';b.style.background='#ffe0e0';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Borrar';b.style.background=''}},4000);return}
+    CP[cpK]=CP[cpK].filter(y=>y.id!==dl);cpSaveLS();if(cpEdit===dl)cpClear();cpFill();cpRender();$('cpMsg').textContent='Borrado: "'+x.nom+'".'}});
+
+/* controles de sentido: emisor/receptor */
+function cpCheck(){
+  const nrm=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' '),dig=t=>String(t||'').replace(/\D/g,'');
+  const en=nrm(V('eNom')),rn=nrm(V('rNom')),ed=dig(V('eCuit')),rd=dig(V('rDoc'));
+  const mismo=(en&&rn&&en===rn)||(ed.length>=7&&rd.length>=7&&ed===rd);
+  const er=cpFind($('eSel').value),rr=cpFind($('rSel').value);
+  let em=[],rm=[];
+  if(mismo)rm.push('El emisor y el receptor son la misma persona o empresa. Un documento se hace entre dos partes distintas: revisá los datos de los dos.');
+  if(doc==='sueldo'){
+    if(er&&er.k==='per')em.push('El empleador tiene que ser una empresa, no un empleado.');
+    if(rr&&rr.k!=='per')rm.push('En el recibo de sueldo el receptor es el trabajador: elegí uno del botón Empleados.');
+  }else{
+    if(er&&er.k==='per')em.push('Este contacto es un empleado: no corresponde como emisor de este documento.');
+    if(rr&&rr.k==='per')rm.push('Este contacto es un empleado: no corresponde como receptor de este documento.');
+    const cheque=doc==='cheque';
+    if(cheque){
+      if(er&&er.k==='pro')em.push('El titular del cheque es quien paga. Un proveedor cobra, no paga: si tu empresa paga, el titular es Mi empresa.');
+      if(rr&&rr.k==='cli')rm.push('El beneficiario es quien cobra el cheque. Un cliente es quien paga: si te pagan a vos, el beneficiario es Mi empresa.');
+    }else{
+      if(er&&er.k==='cli')em.push('Un cliente es quien compra y no emite este documento. Si tu empresa vende, emite Mi empresa; si tu empresa compra, emite el proveedor.');
+      if(rr&&rr.k==='pro')rm.push('Un proveedor es quien vende y no recibe este documento. Si tu empresa vende, recibe un cliente; si tu empresa compra, recibe Mi empresa.');
+    }
+    if(er&&rr&&er.k!=='per'&&rr.k!=='per'){
+      if(er.k==='emp'&&rr.k==='emp'){if(!mismo)rm.push('Las dos partes son "Mi empresa". Una de las dos tiene que ser un cliente o un proveedor.')}
+      else if(er.k!=='emp'&&rr.k!=='emp')rm.push('Ninguna de las dos partes es "Mi empresa". Una de las dos tiene que ser tu empresa.');
+    }
+  }
+  $('eAlH').textContent=em.join(' ');$('eAlH').hidden=!em.length;
+  $('rAlH').textContent=rm.join(' ');$('rAlH').hidden=!rm.length;
+}
+['eNom','eCuit','rNom','rDoc','eSel','rSel'].forEach(id=>{$(id).addEventListener('input',cpCheck);$(id).addEventListener('change',cpCheck)});
+cpCheck();
+cpLoad();cpFill();
 
 /* ================= LIBRO DIARIO ================= */
 function lbNum(v){v=String(v||'').trim();if(!v)return 0;let t=v;
@@ -1774,7 +1926,7 @@ let dirty=false,paused=false,clearing=false,tmr=0,baseT=null;
 function readWK(){try{return JSON.parse(localStorage.getItem(WK)||'null')}catch(e){return null}}
 function capState(){
   const f={};document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{
-    if(el.type==='file'||el.closest('#libro')||el.closest('#cPan')||el.closest('#ayuda'))return;
+    if(el.type==='file'||el.id==='eSel'||el.id==='rSel'||el.closest('#contra')||el.closest('#libro')||el.closest('#cPan')||el.closest('#ayuda'))return;
     f[el.id]=(el.type==='checkbox'||el.type==='radio')?el.checked:el.value});
   sigBy[doc]={A:sigs.A,B:sigs.B};
   const as=[...document.querySelectorAll('#lbAs .as')].map(b=>({fe:b.querySelector('.fe').value,gl:b.querySelector('.gl').value,rows:[...b.querySelectorAll('tbody tr')].map(r=>[r.querySelector('.cu').value,r.querySelector('.de').value,r.querySelector('.ha').value])}));
@@ -1784,7 +1936,7 @@ function saveWork(){if(paused||clearing)return;
   try{const st=capState();st.t=Date.now();localStorage.setItem(WK,JSON.stringify(st));baseT=st.t}catch(e){}}
 function queueSave(){if(!dirty||paused||clearing)return;clearTimeout(tmr);tmr=setTimeout(saveWork,500)}
 function markDirty(){dirty=true;queueSave()}
-const notWork=t=>t&&t.closest&&(t.closest('#cPan')||t.closest('#ayuda')||t.closest('#rc')||t.closest('#fin')||t.closest('#cf'));
+const notWork=t=>t&&t.closest&&(t.closest('#cPan')||t.closest('#contra')||t.closest('#ayuda')||t.closest('#rc')||t.closest('#fin')||t.closest('#cf'));
 document.addEventListener('input',e=>{if(!notWork(e.target))markDirty()},true);
 document.addEventListener('change',e=>{if(!notWork(e.target))markDirty()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||notWork(b))return;

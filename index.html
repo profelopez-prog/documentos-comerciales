@@ -595,6 +595,7 @@ nav{padding-top:14px}
   <span class="badge">Uso didáctico · sin validez fiscal ni legal</span>
   <input id="alu" class="alu" placeholder="Estudiante: tu nombre" maxlength="40" autocomplete="off" aria-label="Nombre del estudiante">
   <button class="ay-btn" id="finB">Guardar</button>
+  <button class="ay-btn" id="insB" type="button" hidden>⬇ Instalar app</button>
   <button class="ay-btn" id="ayB"><span class="q" aria-hidden="true">?</span>Ayuda</button>
 </header>
 <nav id="tabs">
@@ -2004,5 +2005,33 @@ function clearAll(){clearing=true;paused=true;try{localStorage.removeItem(WK);lo
 })();
 </script>
 <script data-goatcounter="https://profelopez.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>header #insB{background:#1f5eff;border:1px solid #fff;color:#fff;box-shadow:none;animation:insP 1.4s ease-in-out infinite}
+header #insB[hidden]{display:none}
+@keyframes insP{50%{background:#8fb4ff;box-shadow:0 0 0 6px rgba(143,180,255,.45);color:#1d2a44}}
+@media (display-mode:standalone){header #insB{display:none}}
+#insD{max-width:340px;border:0;border-radius:14px;padding:20px;color:#1d2330;font:16px/1.5 Arial,sans-serif}
+#insD::backdrop{background:rgba(0,0,0,.55)}#insD h2{margin:0 0 8px;font-size:20px}
+#insD button{background:#1d2a44;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:bold;cursor:pointer}</style>
+<dialog id="insD"><h2>Instalar la app</h2><p id="insT"></p><form method="dialog"><button>Entendido</button></form></dialog>
+<script>
+(function(){
+ var pedido=null,b=document.getElementById("insB"),d=document.getElementById("insD");
+ var instalada=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ /* Edge y Chrome avisan solo si NO esta instalada; otros navegadores (iPhone) no avisan */
+ if(!("onbeforeinstallprompt" in window)&&!instalada)b.hidden=false;
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();pedido=e;b.hidden=false;});
+ window.addEventListener("appinstalled",function(){pedido=null;b.hidden=true;});
+ b.addEventListener("click",function(){
+  if(pedido){pedido.prompt();pedido=null;return;}
+  var u=navigator.userAgent,t;
+  if(/iPhone|iPad|iPod/.test(u))t="En tu iPhone o iPad: tocá el botón Compartir y después <b>Agregar a inicio</b>.";
+  else if(/Android/.test(u))t="En tu celular: tocá los tres puntitos <b>⋮</b> del navegador y después <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.";
+  else if(/Edg\//.test(u))t="En Edge: tocá los tres puntitos <b>⋯</b>, después <b>Aplicaciones</b> y <b>Instalar este sitio como aplicación</b>.";
+  else t="Abrí el menú de tu navegador y buscá <b>Instalar</b>. Si no aparece, abrí este enlace en Edge o Chrome.";
+  document.getElementById("insT").innerHTML=t+"<br><br>Si ya la instalaste, abrila desde el ícono <b>DC</b>.";
+  d.showModal();
+ });
+})();
+</script>
 </body>
 </html>

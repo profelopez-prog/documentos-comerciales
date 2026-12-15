@@ -665,7 +665,7 @@ nav{padding-top:14px}
   <div class="card">
     <h2 id="cmpT">Comprobante</h2>
     <div class="seg" id="seg" data-docs="factura nc nd recibo">
-      <button data-t="A" class="on">A<small>RI → RI</small></button>
+      <button data-t="A" class="on">A<small>RI → RI / Monot.</small></button>
       <button data-t="B">B<small>RI → consumidor</small></button>
       <button data-t="C">C<small>Monotributo</small></button>
     </div>
@@ -751,14 +751,16 @@ nav{padding-top:14px}
     <h2>Datos del pagaré</h2>
     <div class="row">
       <div><label>Importe ($)</label><input id="pgImp" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="50000"></div>
-      <div><label>Vencimiento</label><input id="pgVto" type="date"></div>
+      <div><label>Plazo de pago</label><select id="pgTipo"><option value="fijo">A día fijo</option><option value="vista">A la vista</option></select></div>
     </div>
+    <div id="pgVtoW"><label>Vencimiento</label><input id="pgVto" type="date"></div>
     <label>Lugar de emisión</label><input id="pgLE" value="Buenos Aires">
     <label>Lugar de pago</label><input id="pgLP" value="Av. Siempreviva 742, Buenos Aires">
     <label>Intereses compensatorios (% mensual, opcional)</label><input id="pgInt" type="number" min="0" step="any" placeholder="Dejar vacío si no lleva">
+    <p class="hint" id="pgIntH" style="margin-top:4px"></p>
     <label class="chk"><input type="checkbox" id="pgSP" checked> Sin protesto</label>
     <label class="chk"><input type="checkbox" id="pgCon" checked> Incluir constancia del librador (talón, sin valor)</label>
-    <p class="hint" style="margin-top:12px"><b>¿Cumple los requisitos del art. 101?</b> Si falta alguno, no vale como pagaré:</p>
+    <p class="hint" style="margin-top:12px"><b>¿Cumple los requisitos? (arts. 101 y 102)</b> Si falta alguno, no vale como pagaré, salvo el plazo y el lugar de pago:</p>
     <ul class="pgreq" id="pgReq"></ul>
   </div>
 
@@ -848,18 +850,28 @@ nav{padding-top:14px}
 
   <div class="card" data-docs="sueldo">
     <h2>Descuentos (se calculan sobre lo remunerativo)</h2>
-    <div class="row3">
+    <p class="hint" id="slCasH" hidden style="margin-top:0">En casas particulares los aportes son un importe fijo según las horas semanales, que se consulta en ARCA. No se descuentan porcentajes. El recibo oficial es electrónico y se emite en ARCA: este es solo de práctica.</p>
+    <div class="row3" id="slAp">
       <div><label>Jubilación %</label><input id="slJub" type="number" min="0" step="any" value="11"></div>
       <div><label>Obra social %</label><input id="slOS" type="number" min="0" step="any" value="3"></div>
       <div><label>PAMI (Ley 19.032) %</label><input id="slPami" type="number" min="0" step="any" value="3"></div>
     </div>
-    <div class="row">
+    <div class="row" id="slSindW">
       <label class="chk"><input type="checkbox" id="slSind"> Sindicato</label>
       <div><label>% sindicato</label><input id="slPctSind" type="number" min="0" step="any" value="2"></div>
     </div>
     <div class="row"><div><label>Adelanto de sueldo ($)</label><input id="slAdel" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="0"></div>
     <div><label>Otro descuento ($)</label><input id="slOtroD" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="0"></div></div>
     <div class="row"><div><label>Nombre del otro descuento</label><input id="slOtroDN" placeholder="Ej: Cuota solidaria"></div><div></div></div>
+  </div>
+
+  <div class="card" data-docs="sueldo" id="ssCard">
+    <h2>Contribuciones a cargo del empleador</h2>
+    <p class="hint" style="margin-top:0">Las paga la empresa aparte: no se descuentan del sueldo. Son obligatorias en el recibo desde junio de 2026 (Decreto 407). Los valores de ART, seguro y conceptos de convenio son de ejemplo: cambialos.</p>
+    <label>Tipo de empresa</label><select id="ssTipo"><option value="18">Pyme y resto de actividades (18 %)</option><option value="204">Grande de comercio o servicios (20,4 %)</option></select>
+    <div class="row"><div><label>Obra social %</label><input id="ssOS" type="number" min="0" step="any" value="6"></div><div><label>ART % (ejemplo)</label><input id="ssART" type="number" min="0" step="any" value="3"></div></div>
+    <div class="row"><div><label>Seguro de vida obligatorio ($)</label><input id="ssSeg" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="0"></div><div><label>Sindical patronal %</label><input id="ssSind" type="number" min="0" step="any" value="0"></div></div>
+    <div class="row"><div><label>Cámaras o entidades ($)</label><input id="ssCam" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="0"></div><div><label>Otros conceptos ($)</label><input id="ssOtr" type="text" inputmode="decimal" data-m="1" autocomplete="off" value="0"></div></div>
   </div>
 
   <div class="card" data-docs="sueldo">
@@ -1072,13 +1084,13 @@ const DOCS={
  recibo:{name:'Recibo',tit:'RECIBO',codes:{A:'004',B:'009',C:'015'},letters:1,
   info:'Comprueba que se recibió un pago, total o parcial. Lo emite quien cobra. Indica quién pagó, cuánto, por qué concepto y con qué medio de pago. El original se entrega a quien pagó y el duplicado queda con quien cobró.'},
  remito:{name:'Remito',tit:'REMITO',codes:{R:'091'},
-  info:'Acompaña a la mercadería cuando se entrega o se traslada. No es una factura: no informa precios ni IVA. Quien recibe firma como constancia. Se emite en original y duplicado; el triplicado es una práctica comercial opcional.'},
+  info:'Acompaña a la mercadería cuando se entrega o se traslada. No es una factura: no informa precios ni IVA. Quien recibe firma como constancia. Se emite en original y duplicado; el triplicado es una práctica comercial opcional. El remito «R» lleva la leyenda «Documento no válido como factura», se imprime en imprenta y tiene C.A.I. con vencimiento.'},
  pagare:{name:'Pagaré',tit:'PAGARÉ',
-  info:'Es un título de crédito: una promesa escrita de pagar una suma de dinero en una fecha y lugar determinados. Lo firma el deudor (librador). Lo rige el Decreto-Ley 5965/63 (art. 101): si falta alguno de sus requisitos, no vale como pagaré. Mirá la lista de control más abajo.'},
+  info:'Es un título de crédito: una promesa escrita de pagar una suma de dinero, a día fijo o a la vista, en un lugar determinado. Lo firma el deudor (librador). Lo rige el Decreto-Ley 5965/63 (arts. 101 y 102): si falta un requisito no vale como pagaré, salvo dos casos: sin plazo se considera a la vista, y sin lugar de pago vale el lugar de emisión. Los intereses solo se admiten en los pagarés a la vista o a cierto tiempo vista. Mirá la lista de control más abajo.'},
  cheque:{name:'Cheque',tit:'CHEQUE',
   info:'Es una orden de pago contra una cuenta corriente bancaria. El cheque común se puede cobrar desde que se emite y se presenta dentro de los 30 días. El de pago diferido se cobra desde una fecha futura (hasta 360 días) y también tiene 30 días para presentarse desde esa fecha. Este banco es ficticio.'},
  sueldo:{name:'Recibo de sueldo',tit:'RECIBO DE SUELDO',
-  info:'Comprobante del pago del salario. Tiene tres columnas: remunerativos (sobre los que se calculan aportes), no remunerativos y descuentos. El sueldo bruto menos los descuentos da el sueldo neto. Régimen general: original para el empleador y duplicado (copia fiel) para el trabajador. Casas particulares: original para el trabajador y duplicado firmado para el empleador.'}
+  info:'Comprobante del pago del salario. El sueldo bruto menos los descuentos da el sueldo neto. Régimen general (Decreto 407/2026), cuatro partes: datos, contribuciones que paga el empleador, sueldo bruto con descuentos y sueldo neto, más un resumen del costo laboral; original para el empleador y duplicado para el trabajador. Casas particulares: sin contribuciones en el recibo; el oficial es electrónico (ARCA); original para el trabajador y duplicado firmado para el empleador.'}
 };
 const LABELS={
  factura:{e:'Emisor (quien vende)',r:'Receptor (quien compra)',rn:'Apellido y nombre / Razón social',rd:'CUIT / DNI'},
@@ -1090,12 +1102,12 @@ const LABELS={
 };
 LABELS.nc=LABELS.nd=LABELS.factura;
 const LET_HINT={
- A:'Letra A: la emite un Responsable Inscripto a otro Responsable Inscripto. Los precios van sin IVA y el IVA se discrimina y se suma.',
- B:'Letra B: la emite un Responsable Inscripto a un consumidor final, monotributista o exento. Los precios son finales (IVA incluido) y se informa el IVA contenido.',
+ A:'Letra A: la emite un Responsable Inscripto a otro Responsable Inscripto o a un monotributista. Los precios van sin IVA y el IVA se discrimina y se suma.',
+ B:'Letra B: la emite un Responsable Inscripto a un consumidor final o a un exento. Los precios son finales (IVA incluido) y se informa el IVA contenido (a consumidor final, también los otros impuestos nacionales indirectos, que acá van en cero).',
  C:'Letra C: la emite un Monotributista o sujeto exento. No discrimina IVA.'
 };
 const EMI={A:['Responsable Inscripto'],B:['Responsable Inscripto'],C:['Responsable Monotributo','IVA Sujeto Exento']};
-const REC={A:['Responsable Inscripto'],B:['Consumidor Final','Responsable Monotributo','IVA Sujeto Exento'],C:['Consumidor Final','Responsable Inscripto','Responsable Monotributo','IVA Sujeto Exento']};
+const REC={A:['Responsable Inscripto','Responsable Monotributo'],B:['Consumidor Final','IVA Sujeto Exento'],C:['Consumidor Final','Responsable Inscripto','Responsable Monotributo','IVA Sujeto Exento']};
 const EMI_ALL=['Responsable Inscripto','Responsable Monotributo','IVA Sujeto Exento'];
 const REC_ALL=['Consumidor Final','Responsable Inscripto','Responsable Monotributo','IVA Sujeto Exento'];
 const RATES=[21,10.5,27,5,2.5,0];
@@ -1140,7 +1152,7 @@ function gather(blank,off=0){
     asoc:{tipo:g('aTipo'),let:blank?'':V('aLet'),pv:blank?'':pad(V('aPv'),4),nro:blank?'':pad(V('aNro'),8),fecha:blank?'':fdate(V('aFecha')),mot:g('aMot')},
     rc:{conc:g('rcConc'),imp:blank?null:(+V('rcImp')||0),forma:blank?'':V('rcForma'),det:g('rcDet')},
     rm:{dom:g('rmDom'),tr:g('rmTr')},trip:$('rmTrip').checked,
-    pg:{imp:blank?null:(+V('pgImp')||0),vto:blank?'':V('pgVto'),le:blank?'':V('pgLE'),lp:V('pgLP'),int:blank?'':V('pgInt'),sp:$('pgSP').checked,con:$('pgCon').checked},
+    pg:{imp:blank?null:(+V('pgImp')||0),vista:!blank&&(V('pgTipo')==='vista'||!V('pgVto')),vto:blank||V('pgTipo')==='vista'?'':V('pgVto'),le:blank?'':V('pgLE'),lp:V('pgLP')||(blank?'':V('pgLE')),int:blank||V('pgTipo')!=='vista'?'':(+V('pgInt')>0?V('pgInt'):''),sp:$('pgSP').checked,con:$('pgCon').checked},
     ch:{tipo:V('chTipo'),imp:blank?null:(+V('chImp')||0),lug:blank?'':V('chLug'),pago:blank?'':V('chPago'),banco:V('chBanco'),suc:V('chSuc'),dom:V('chDomPago'),cta:V('chCta'),cbu:V('chCbu'),serie:V('chSerie'),cruz:V('chCruz'),cruzB:V('chCruzB'),noOrd:$('chNoOrd').checked,acred:$('chAcred').checked,endo:g('chEndo'),benef:g('rNom')}
   };
   return D;
@@ -1181,6 +1193,7 @@ function fiscalPages(D,copy){
   const dl=wrap('Domicilio comercial: '+E.dom,80,9);pg.text(dl,13,yy,{size:9});yy+=dl.length*4+2;
   pg.text(wrap('Condición frente al IVA: '+E.iva,80,9),13,yy,{size:9});
   pg.text(cfg.tit,120,Y+11,{b:1,size:cfg.tit.length>10?14:18});
+  if(D.doc==='remito')pg.text('DOCUMENTO NO VALIDO COMO FACTURA',120,Y+15,{b:1,size:7.5});
   const hl=['Punto de venta: '+D.pv+'    Comp. Nro: '+D.nro,'Fecha de emisión: '+D.fecha,'CUIT: '+E.cuit,'Ingresos Brutos: '+E.iibb,'Inicio de actividades: '+E.ini];
   hl.forEach((l,i)=>pg.text(l,120,Y+18+i*5,{size:8}));
   y=Y+46;
@@ -1229,7 +1242,8 @@ function fiscalPages(D,copy){
     if(L==='A'){tr.push({l:'Importe neto gravado: $',v:mn(c.net)});if(D.blank){[27,21,10.5,5,2.5].forEach(r=>tr.push({l:'IVA '+rateTxt(r)+'%: $',v:''}))}else c.bl.forEach(([r,v])=>tr.push({l:'IVA '+rateTxt(r)+'%: $',v:fmt(v)}))}
     tr.push({l:'Importe total: $',v:mn(c.total),b:1});
     totals(tr);
-    if(L==='B')note('Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)\nIVA contenido: $ '+mn(c.contained),1);
+    if(L==='A'&&R.iva==='Responsable Monotributo')note('El crédito fiscal discriminado en el presente comprobante, solo podrá ser computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para Pequeños Contribuyentes de la Ley Nº 27.618.',1);
+    if(L==='B')note('Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)\nIVA contenido: $ '+mn(c.contained)+(D.blank||R.iva==='Consumidor Final'?'\nOtros Impuestos Nacionales Indirectos: $ '+mn(0):''),1);
   }else if(D.doc==='recibo'){
     box([{l:'Recibí de',v:R.nom,full:1},{l:'CUIT / DNI',v:R.doc},{l:'Condición frente al IVA',v:R.iva},{l:'Domicilio',v:R.dom,full:1}]);
     assoc();
@@ -1246,7 +1260,9 @@ function fiscalPages(D,copy){
     note('Este documento acompaña a la mercadería y no informa precios. No es una factura.');
     sign(['Firma y aclaración de quien recibe','Fecha de recepción'],['A',null]);
   }
-  if(D.doc!=='remito'||true){const last=out[out.length-1];last.text('CAE N°: ____________________',13,281,{size:9});last.text('Fecha Vto. CAE: ____/____/______',198,281,{size:9,a:'r'})}
+  {const last=out[out.length-1],rm=D.doc==='remito';
+    if(rm)last.text('Impreso por: ______________  CUIT: ______________  Fecha de impresión: ___/___/_____  Numeración del ________ al ________  Habilitación N° ______',13,275,{size:6.6,c:'#333'});
+    last.text(rm?'CAI N°: ____________________':'CAE N°: ____________________',13,281,{size:9});last.text(rm?'Fecha de Vto.: ____/____/______':'Fecha Vto. CAE: ____/____/______',198,281,{size:9,a:'r'})}
   return out;
 }
 
@@ -1270,10 +1286,10 @@ function pagarePages(D){
   pg.text('Lugar y fecha de emisión:',x+8,y+38,{size:7,c:'#555'});
   pg.text((p.le?p.le+', ':'')+fe,x+8,y+43,{size:9.5,b:1});pg.line(x+8,y+44.2,x+98,y+44.2,{s:C,lw:.2});
   pg.text('Vencimiento:',x+108,y+38,{size:7,c:'#555'});
-  pg.text(p.vto?fdate(p.vto):'',x+108,y+43,{size:9.5,b:1});pg.line(x+108,y+44.2,x+w-8,y+44.2,{s:C,lw:.2});
+  pg.text(p.vista?'A la vista':p.vto?fdate(p.vto):'',x+108,y+43,{size:9.5,b:1});pg.line(x+108,y+44.2,x+w-8,y+44.2,{s:C,lw:.2});
   /* texto */
   const st=D.blank?'':fdateLong(p.vto);
-  const runs=[{t:'El día '},{t:dots(st,26),b:1,u:1,c:'#111'},{t:p.sp?' pagaré sin protesto (art. 50 D.L. 5965/63) a ':' pagaré a '},{t:dots(E.nom,34),b:1,u:1,c:'#111'},
+  const runs=[...(p.vista?[{t:'A la vista'}]:[{t:'El día '},{t:dots(st,26),b:1,u:1,c:'#111'}]),{t:p.sp?' pagaré sin protesto (art. 50 D.L. 5965/63) a ':' pagaré a '},{t:dots(E.nom,34),b:1,u:1,c:'#111'},
     {t:' (CUIT/DNI '},{t:dots(E.cuit,14),b:1,u:1,c:'#111'},{t:'), o a su orden, la cantidad de '},{t:p.imp==null?dots('',40):importeLetras(p.imp)+' ($ '+fmt(p.imp)+')',b:1,u:1,c:'#111'},
     {t:'. Por igual valor recibido en '},{t:dots(p.le,16),b:1,u:1,c:'#111'},{t:' a mi entera satisfacción. Pagadero en '},{t:dots(p.lp,34),b:1,u:1,c:'#111'},{t:'.'}];
   if(p.int)runs.push({t:' Con más intereses compensatorios del '+String(p.int).replace('.',',')+'% mensual, desde la fecha de emisión hasta el efectivo pago.'});
@@ -1293,7 +1309,7 @@ function pagarePages(D){
     pg.rect(x,y2,w,52,{f:'#fff',s:C,lw:.5,r});
     pg.text('CONSTANCIA DEL LIBRADOR',x+8,y2+9,{size:12,b:1,c:C});pg.text('Queda en poder de quien firma. Sin valor como pagaré.',x+8,y2+14,{size:7.5,c:'#555'});
     pg.text('N° '+D.nro,x+w-8,y2+9,{size:11,b:1,a:'r'});
-    const rows=[['Importe',p.imp==null?'':'$ '+fmt(p.imp)],['Vencimiento',p.vto?fdate(p.vto):''],['Beneficiario',E.nom],['Librador',R.nom],['Lugar y fecha',(p.le?p.le+', ':'')+fe]];
+    const rows=[['Importe',p.imp==null?'':'$ '+fmt(p.imp)],['Vencimiento',p.vista?'A la vista':p.vto?fdate(p.vto):''],['Beneficiario',E.nom],['Librador',R.nom],['Lugar y fecha',(p.le?p.le+', ':'')+fe]];
     rows.forEach((q,i)=>{const yy=y2+22+i*6.4;pg.text(q[0]+':',x+8,yy,{size:8.5,c:'#555'});pg.text(q[1],x+38,yy,{size:9.5,b:1});pg.line(x+38,yy+1.2,x+w-8,yy+1.2,{s:G,lw:.2})});
     ctext(pg,'SIN VALOR',x+w-40,y2+30,14,{size:22,b:1,c:mix('#b42318',.82)});
   }
@@ -1373,10 +1389,10 @@ function salary(){
     if(tipo==='men'){sb=bas;steps.push('Sueldo básico mensual = '+m(sb))}
     else if(tipo==='qui'){sb=R2(bas/2);steps.push('Quincena = sueldo mensual ÷ 2 = '+m(bas)+' ÷ 2 = '+m(sb))}
     else{sb=R2(bas*dias);steps.push('Jornal: '+m(bas)+' por día × '+dias+' días = '+m(sb))}
-    rem.push({c:'011.0',n:tipo==='jor'?'Jornal normal':'Sueldo básico',d:tipo==='jor'?fmt(dias)+' Días':tipo==='qui'?'50,00 %':'',v:sb});
+    rem.push({c:'011.0',n:tipo==='jor'?'Jornal normal':'Sueldo básico',d:tipo==='jor'?fmt(dias)+' Días':tipo==='qui'?'50,00 %':'1 Mes',bs:bas,v:sb});
     base=sb;
-    if(an>0&&pa>0){const a=R2(sb*an*pa/100);steps.push('Antigüedad: '+fmt(an)+' años × '+fmt(pa)+'% = '+fmt(an*pa)+'% de '+m(sb)+' = '+m(a));rem.push({c:'022.0',n:'Antigüedad',d:fmt(an*pa)+' %',v:a,calc:1});base=R2(base+a)}
-    if($('slPres').checked){const pp=+V('slPctPres')||0,v=R2(base*pp/100);steps.push('Presentismo: '+fmt(pp)+'% de '+m(base)+' = '+m(v));rem.push({c:'045.0',n:'Presentismo',d:fmt(pp)+' %',v,calc:1});base=R2(base+v)}
+    if(an>0&&pa>0){const a=R2(sb*an*pa/100);steps.push('Antigüedad: '+fmt(an)+' años × '+fmt(pa)+'% = '+fmt(an*pa)+'% de '+m(sb)+' = '+m(a));rem.push({c:'022.0',n:'Antigüedad',d:fmt(an*pa)+' %',bs:sb,v:a,calc:1});base=R2(base+a)}
+    if($('slPres').checked){const pp=+V('slPctPres')||0,v=R2(base*pp/100);steps.push('Presentismo: '+fmt(pp)+'% de '+m(base)+' = '+m(v));rem.push({c:'045.0',n:'Presentismo',d:fmt(pp)+' %',bs:base,v,calc:1});base=R2(base+v)}
     const orv=+V('slOtroRV')||0;if(orv>0){rem.push({c:'099.0',n:V('slOtroRN')||'Otro concepto remunerativo',d:'',v:orv});base=R2(base+orv)}
     const nrv=+V('slNoRV')||0;if(nrv>0)nor.push({c:'600.0',n:V('slNoRN')||'Suma no remunerativa',d:'',v:nrv});
   }else if(mod==='sac'){
@@ -1384,7 +1400,7 @@ function salary(){
     const v=R2(mj/2*ms/6);
     steps.push('Aguinaldo = 50% de la mejor remuneración del semestre = '+m(mj)+' ÷ 2 = '+m(R2(mj/2)));
     if(ms<6)steps.push('Proporcional a los meses trabajados: '+m(R2(mj/2))+' × '+ms+'/6 = '+m(v));
-    rem.push({c:'030.0',n:'Sueldo anual complementario ('+V('slSem')+')',d:ms+'/6',v,calc:1});base=v;
+    rem.push({c:'030.0',n:'Sueldo anual complementario ('+V('slSem')+')',d:ms+'/6',bs:mj,v,calc:1});base=v;
   }else{
     const dv=+V('slDiasVac')||0;let sb=bas,a=0;
     if(an>0&&pa>0)a=R2(bas*an*pa/100);
@@ -1392,13 +1408,14 @@ function salary(){
     steps.push('Sueldo base de vacaciones = básico + antigüedad = '+m(sb)+(a?' + '+m(a):'')+' = '+m(bs));
     steps.push('Valor del día de vacaciones = sueldo ÷ 25 = '+m(bs)+' ÷ 25 = '+m(vd));
     steps.push('Vacaciones = '+m(vd)+' × '+dv+' días = '+m(v));
-    rem.push({c:'040.0',n:'Vacaciones',d:fmt(dv)+' Días',v,calc:1});base=v;
+    rem.push({c:'040.0',n:'Vacaciones',d:fmt(dv)+' Días',bs,v,calc:1});base=v;
   }
   const totR=R2(rem.reduce((s,l)=>s+l.v,0)),totN=R2(nor.reduce((s,l)=>s+l.v,0));
   const pj=+V('slJub')||0,po=+V('slOS')||0,pp=+V('slPami')||0;
-  const dsc=(c,n,p)=>{const v=R2(totR*p/100);steps.push(n+': '+fmt(p)+'% de '+m(totR)+' = '+m(v));des.push({c,n,d:fmt(p)+' %',v,calc:1})};
-  dsc('201.0','Jubilación',pj);dsc('202.0','Obra social',po);dsc('203.0','PAMI (Ley 19.032)',pp);
-  if($('slSind').checked)dsc('204.0','Cuota sindical',+V('slPctSind')||0);
+  const dsc=(c,n,p)=>{const v=R2(totR*p/100);steps.push(n+': '+fmt(p)+'% de '+m(totR)+' = '+m(v));des.push({c,n,d:fmt(p)+' %',bs:totR,v,calc:1})};
+  if(V('slReg')==='cas')steps.push('Casas particulares: los aportes son un importe fijo según las horas semanales (no un porcentaje). No se calculan acá: consultá el valor vigente en ARCA.');
+  else{dsc('201.0','Jubilación',pj);dsc('202.0','Obra social',po);dsc('203.0','PAMI (Ley 19.032)',pp);
+  if($('slSind').checked)dsc('204.0','Cuota sindical',+V('slPctSind')||0);}
   const ad=+V('slAdel')||0;if(ad>0)des.push({c:'205.0',n:'Adelanto de sueldo',d:'',v:ad,calc:1});
   const od=+V('slOtroD')||0;if(od>0)des.push({c:'206.0',n:V('slOtroDN')||'Otro descuento',d:'',v:od,calc:1});
   const totD=R2(des.reduce((s,l)=>s+l.v,0)),bruto=R2(totR+totN),neto=R2(bruto-totD);
@@ -1408,7 +1425,99 @@ function salary(){
   return {rem,nor,des,totR,totN,totD,bruto,neto,steps};
 }
 let revealPrac=false;
+
+/* contribuciones del empleador (Ley 27.541; desde 11/2026 con Fondo de Asistencia Laboral, Ley 27.802) */
+function contrib(base,per){
+  const g=V('ssTipo')==='204',fal=per>='2026-11',m=n=>+V(n)||0;
+  const t=fal?(g?[11.74,5.14,1.03,1.00,1.49]:[9.27,4.05,.81,2.50,1.37]):(g?[12.35,5.40,1.08,0,1.57]:[10.77,4.70,.94,0,1.59]);
+  const L=[],add=(g,n,p,v)=>L.push({g,n,p,b:p==null?null:base,v:v==null?R2(base*p/100):v});
+  add('ss','Jubilación (SIPA)',t[0]);add('ss','Asignaciones familiares',t[1]);add('ss','Fondo Nacional de Empleo',t[2]);
+  if(fal)add('ss','Fondo de Asistencia Laboral (FAL)',t[3]);
+  add('inssjp','INSSJP (PAMI)',t[4]);add('os','Obra social',m('ssOS'));add('art','ART (riesgos del trabajo)',m('ssART'));
+  if(m('ssSeg')>0)add('otr','Seguro de vida obligatorio',null,m('ssSeg'));
+  if(m('ssSind')>0)add('sind','Sindical (a cargo del empleador)',m('ssSind'));
+  if(m('ssCam')>0)add('cam','Cámaras o entidades empresariales',null,m('ssCam'));
+  if(m('ssOtr')>0)add('otr','Otros conceptos',null,m('ssOtr'));
+  return {L,tot:R2(L.reduce((s,l)=>s+l.v,0))};
+}
+function tortaPNG(vals,cols){
+  const cv=document.createElement('canvas');cv.width=cv.height=420;const c=cv.getContext('2d'),tot=vals.reduce((a,b)=>a+b,0);let a=-Math.PI/2;
+  c.fillStyle='#fff';c.fillRect(0,0,420,420);
+  vals.forEach((v,i)=>{if(!(v>0)||!tot)return;const b=a+v/tot*Math.PI*2;c.beginPath();c.moveTo(210,210);c.arc(210,210,200,a,b);c.closePath();c.fillStyle=cols[i];c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();a=b});
+  return cv.toDataURL('image/png');
+}
+function sueldoGen(D,vw){
+  const S=salary(),C=ACC(),T=mix(C,.9),r=RAD(),prac=V('slModo')==='prac'&&!revealPrac;
+  const per=V('slPer')||today().slice(0,7);const [py,pm]=per.split('-').map(Number);
+  const perTxt=(V('slTipo')==='qui'?V('slQ')+' ':'')+MESES[pm-1]+' '+py;
+  const perDep=pm===1?'12/'+(py-1):pad(pm-1,2)+'/'+py;
+  const an=+V('slAnios')||0,aT=Math.floor(an)+'a '+Math.round((an-Math.floor(an))*12)+'m';
+  const modT={men:'LIQUIDACIÓN '+(V('slTipo')==='qui'?'QUINCENAL':V('slTipo')==='jor'?'POR JORNAL':'MENSUAL'),sac:'SUELDO ANUAL COMPLEMENTARIO',vac:'VACACIONES'}[V('slMod')];
+  const K=contrib(S.totR,per),E=D.E,R=D.R,x0=10,w=190;
+  const hide=v=>prac?'':fmt(v);
+  const sum=f=>R2(S.des.filter(f).reduce((s,l)=>s+l.v,0));
+  const ap={ss:sum(l=>l.c==='201.0'),os:sum(l=>l.c==='202.0'),inssjp:sum(l=>l.c==='203.0'),sind:sum(l=>l.c==='204.0'),otr:sum(l=>l.c==='205.0'||l.c==='206.0')};
+  const emp=g=>R2(K.L.filter(l=>l.g===g).reduce((s,l)=>s+l.v,0));
+  const costo=R2(S.bruto+K.tot);
+  const COL=['#2e7d32','#1f4e9c','#00838f','#6a1b9a','#e07b00','#c62828','#6d4c41','#757575'];
+  const G=[['Sueldo neto',0,S.neto],['Seguridad social',emp('ss'),ap.ss],['Obra social',emp('os'),ap.os],['INSSJP (PAMI)',emp('inssjp'),ap.inssjp],['ART',emp('art'),0],['Sindical',emp('sind'),ap.sind],['Cámaras y entidades',emp('cam'),0],[ap.otr?'Otros (con descuentos)':'Otros',emp('otr'),ap.otr]];
+  const copies=[{name:'ORIGINAL',sub:'Para el empleador (firmado por el trabajador)'},{name:'DUPLICADO',sub:'Copia fiel para el trabajador'}];
+  const list=vw==='both'?[0,1]:vw==='dup'?[1]:[0];
+  const pages=list.map(ci=>{
+    const pg=new Pg('x'),cp=copies[ci];let y=8;
+    pg.rect(x0,y,56,6,{f:C,r:r?1.2:0});pg.text(cp.name,x0+28,y+4.3,{size:9,b:1,a:'c',c:'#fff'});pg.text(cp.sub,x0+w,y+4.2,{size:7.5,a:'r',c:'#444'});y+=8;
+    const title=t=>{pg.rect(x0,y,w,5.6,{f:T,s:'#000',lw:.3});pg.text(t,x0+2,y+4,{size:8.2,b:1});y+=5.6};
+    const cells=(h,arr)=>{let cx=x0;arr.forEach(a=>{const cw=a[0]*w;pg.rect(cx,y,cw,h,{s:'#000',lw:.25});pg.text(a[1],cx+cw/2,y+3,{size:5.8,b:1,a:'c',c:'#333'});pg.text(wrap(a[2]||'',cw-1.5,7.6)[0]||'',cx+cw/2,y+6.6,{size:7.6,a:'c'});cx+=cw});y+=h};
+    pg.rect(x0,y,w,13,{s:'#000',lw:.4,r:r?1:0});
+    let nx=x0+3;if(LOGO){const lw=Math.min(18,10*LOGO.ar);pg.img(LOGO.data,x0+2,y+1.5,lw,10);nx=x0+lw+5}
+    pg.text(wrap(E.nom,110,10.5,1)[0],nx,y+5.4,{size:10.5,b:1});pg.text(wrap(E.dom,120,8)[0],nx,y+10,{size:8});
+    pg.text('CUIT '+E.cuit,x0+w-3,y+5.4,{size:9,b:1,a:'r'});pg.text('RECIBO DE HABERES · '+modT,x0+w-3,y+10,{size:7,b:1,a:'r',c:C});y+=15;
+    title('1. Datos del empleador y del trabajador');
+    cells(8.4,[[.1,'Legajo',V('slLeg')],[.42,'Apellido y nombre',R.nom],[.14,'D.N.I.',R.doc],[.2,'CUIL',V('slCuil')],[.14,'Recibo N°',D.nro]]);
+    cells(8.4,[[.14,'F. ingreso',fdate(V('slIng'))],[.12,'Antigüedad',aT],[.26,'Cargo',V('slCargo')],[.26,'Categoría',V('slCat')],[.22,'Sección',V('slSec')]]);
+    cells(8.4,[[.2,'Período liquidado',perTxt],[.14,'Fecha de pago',D.fecha],[.18,'Banco',V('slBanco')],[.24,'Último depósito de aportes',D.blank?'':D.fecha],[.24,'Período depositado',perDep]]);
+    y+=2.5;
+    title('2. Contribuciones a cargo del empleador (no se descuentan del sueldo)');
+    const tab=(hd,ws,rows,al)=>{const xs=[x0];ws.forEach(f=>xs.push(xs[xs.length-1]+f*w));
+      const cell=(t,i,yy,b)=>{const a=al[i];pg.text(t,a==='l'?xs[i]+2:a==='r'?xs[i+1]-2:(xs[i]+xs[i+1])/2,yy,{size:7.4,b,a})};
+      const top=y;hd.forEach((t,i)=>cell(t,i,y+3.4,1));y+=4.6;pg.line(x0,y,x0+w,y,{lw:.25});
+      rows.forEach(row=>{row.forEach((t,i)=>cell(t,i,y+3,row.b));y+=3.7});y+=.8;
+      pg.rect(x0,top,w,y-top,{s:'#000',lw:.3});for(let i=1;i<ws.length;i++)pg.line(xs[i],top,xs[i],y,{lw:.15,s:'#777'});return xs};
+    const rowsE=K.L.map(l=>[l.n,l.b==null?'':hide(l.b),l.p==null?'Importe fijo':fmt(l.p)+' %',hide(l.v)]);
+    const te=['TOTAL CONTRIBUCIONES','','',hide(K.tot)];te.b=1;rowsE.push(te);
+    tab(['Concepto','Base de cálculo','Unidad / %','Importe'],[.46,.2,.14,.2],rowsE,['l','r','r','r']);
+    y+=2.5;
+    title('3. Remuneración bruta y deducciones');
+    const all=[...S.rem.map(l=>({...l,col:3})),...S.nor.map(l=>({...l,col:4})),...S.des.map(l=>({...l,col:5}))];
+    const rowsS=all.map(l=>{const row=[wrap(l.c+'  '+l.n,w*.31-3,7.4)[0],l.d||'',l.bs?fmt(l.bs):'','','',''];if(!(prac&&l.calc))row[l.col]=fmt(l.v);if(prac&&l.calc&&l.col===5)row[2]='';return row});
+    while(rowsS.length<7)rowsS.push(['','','','','','']);
+    const ts=['TOTALES','','',hide(S.totR),hide(S.totN),hide(S.totD)];ts.b=1;rowsS.push(ts);
+    tab(['Concepto','Unidad','Base de cálculo','Remunerativo','No remun.','Descuentos'],[.31,.11,.15,.15,.13,.15],rowsS,['l','r','r','r','r','r']);
+    pg.rect(x0,y,w,6,{s:'#000',lw:.3});pg.text('Sueldo bruto',x0+2,y+4.2,{size:8.4,b:1});pg.text(prac?'$ ..............':'$ '+fmt(S.bruto),x0+w-2,y+4.2,{size:9,b:1,a:'r'});y+=8.5;
+    title('4. Remuneración neta');
+    pg.rect(x0,y,w,8,{f:C});pg.text('SUELDO NETO A COBRAR',x0+3,y+5.4,{size:9.5,b:1,c:'#fff'});pg.text(prac?'$ ..............':'$ '+fmt(S.neto),x0+w-3,y+5.6,{size:12,b:1,a:'r',c:'#fff'});y+=8;
+    pg.rect(x0,y,w,6,{s:'#000',lw:.3});pg.text(wrap('Son '+(prac?'.'.repeat(90):importeLetras(S.neto)),w-6,7.8)[0],x0+2,y+4,{size:7.8,i:1});y+=8.5;
+    title('Resumen del costo laboral total');
+    const yr=y;const ws=[.25,.15,.14,.16,.09];const xs=[x0];ws.forEach(f=>xs.push(xs[xs.length-1]+f*w));
+    ['Concepto','Empleador','Trabajador','Total','%'].forEach((t,i)=>pg.text(t,i?xs[i+1]-1.5:xs[0]+5,y+4,{size:7.2,b:1,a:i?'r':'l'}));y+=5.2;
+    G.forEach((g,i)=>{const t=R2(g[1]+g[2]);pg.rect(x0+1,y+.9,2.6,2.6,{f:COL[i]});pg.text(g[0],x0+5,y+3,{size:7.3});
+      [g[1]?hide(g[1]):'—',g[2]?hide(g[2]):'—',hide(t),prac||!costo?'':fmt(t/costo*100)].forEach((v,j)=>pg.text(v,xs[j+2]-1.5,y+3,{size:7.3,a:'r'}));y+=3.8});
+    pg.line(x0,y+.4,xs[5],y+.4,{lw:.3});y+=1;
+    [['COSTO LABORAL TOTAL',0],[prac?'':fmt(K.tot),2],[prac?'':fmt(R2(costo-K.tot)),3],[hide(costo),4],[prac?'':'100,00',5]].forEach(([v,i])=>pg.text(v,i?xs[i]-1.5:x0+2,y+3.2,{size:7.6,b:1,a:i?'r':'l'}));y+=5;
+    pg.rect(x0,yr,w,y-yr,{s:'#000',lw:.3});
+    if(!prac&&costo)pg.img(tortaPNG(G.map(g=>g[1]+g[2]),COL),xs[5]+4,yr+3,34,34);
+    const ly=266;
+    sigImg(pg,'A',x0+w*.25,ly,13);sigImg(pg,'B',x0+w*.75,ly,13);
+    pg.line(x0+8,ly,x0+w/2-8,ly,{lw:.3});pg.line(x0+w/2+8,ly,x0+w-8,ly,{lw:.3});
+    pg.text('Firma y sello del empleador',x0+w*.25,ly+3.6,{size:7,a:'c'});pg.text('Firma del trabajador',x0+w*.75,ly+3.6,{size:7,a:'c'});
+    pg.text('Recibí conforme el importe neto de este recibo y copia del mismo.',x0+w/2,ly+9,{size:6.8,a:'c',c:'#444'});
+    footer(pg);
+    return pg;
+  });
+  return {pages,S};
+}
 function sueldoPages(D,vw){
+  if(V('slReg')!=='cas')return sueldoGen(D,vw);
   const S=salary(),pg=new Pg('x'),C=ACC(),T=mix(C,.9),r=RAD(),prac=V('slModo')==='prac'&&!revealPrac,cas=V('slReg')==='cas';
   const copies=[{name:'ORIGINAL',sub:cas?'Para el trabajador':'Para el empleador (firmado por el trabajador)'},{name:'DUPLICADO',sub:cas?'Duplicado firmado, para el empleador':'Copia fiel para el trabajador'}];
   const list=vw==='both'?[0,1]:vw==='dup'?[1]:[0];
@@ -1519,8 +1628,13 @@ $('zoom').addEventListener('click',e=>{if(e.target===$('zoom'))$('zoom').classLi
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on')});
 
 function pgReq(D){
-  const p=D.pg,E=D.E,R=D.R;
-  const items=[['La palabra «pagaré» dentro del texto',true],['Promesa pura y simple de pagar',true],['Suma determinada de dinero',p.imp>0],['Fecha o época de pago (vencimiento)',!!p.vto],['Lugar de pago',!!p.lp.trim()],['Nombre de a quien debe pagarse',!!E.nom.trim()],['Lugar y fecha de emisión',!!p.le.trim()&&!!D.fechaISO],['Firma del librador',!!sigs.A&&!!R.nom.trim()]];
+  const p=D.pg,E=D.E,R=D.R,vista=V('pgTipo')==='vista';
+  $('pgVtoW').hidden=vista;$('pgInt').disabled=!vista;
+  $('pgIntH').textContent=vista?'Se permiten porque el pagaré es a la vista.':'Con fecha fija los intereses no valen (se consideran no escritos). Para ponerlos, elegí «A la vista».';
+  const items=[['La palabra «pagaré» dentro del texto',true],['Promesa pura y simple de pagar',true],['Suma determinada de dinero',p.imp>0],
+    [vista||V('pgVto')?'Plazo de pago':'Plazo de pago (vacío: se toma como «a la vista»)',true],
+    [V('pgLP').trim()?'Lugar de pago':'Lugar de pago (vacío: vale el lugar de emisión)',!!p.lp.trim()],
+    ['Nombre de a quien debe pagarse',!!E.nom.trim()],['Lugar y fecha de emisión',!!p.le.trim()&&!!D.fechaISO],['Firma del librador',!!sigs.A&&!!R.nom.trim()]];
   $('pgReq').innerHTML=items.map(i=>`<li class="${i[1]?'ok':'no'}">${i[1]?'✓':'✗'} ${i[0]}</li>`).join('');
 }
 function chequeUi(){
@@ -1534,6 +1648,7 @@ function salaryUi(){
   const S=salary(),prac=V('slModo')==='prac';
   $('slPrac').hidden=!prac;
   $('slSteps').innerHTML=(prac&&!revealPrac)?'<i>Los pasos están ocultos. Calculá vos y después tocá «Mostrar / ocultar resultado».</i>':'<b>Cómo se calcula:</b><br>'+S.steps.map(s=>'• '+s).join('<br>');
+  const cas=V('slReg')==='cas';$('ssCard').hidden=cas;$('slAp').hidden=cas;$('slSindW').hidden=cas;$('slCasH').hidden=!cas;
   const t=V('slTipo');$('slQW').hidden=t!=='qui';$('slDiasW').hidden=t!=='jor';
   $('slBasL').textContent=t==='jor'?'Valor del jornal ($)':'Sueldo básico mensual ($)';
   document.querySelectorAll('[data-mod]').forEach(el=>el.hidden=!el.dataset.mod.split(' ').includes(V('slMod')));
